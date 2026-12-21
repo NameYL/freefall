@@ -2,7 +2,7 @@ import Foundation
 import FreefallClient
 import FreefallCore
 
-/// "Copy a report" (Settings > About, and the card that shows a problem).
+/// "复制报告" (Settings > About, and the card that shows a problem).
 /// What goes in, and what never does, is `DiagnosticReport`'s job; this
 /// gathers the app's side of it.
 extension AppState {
@@ -22,7 +22,7 @@ extension AppState {
         case .off: "off"
         case .connecting: "connecting"
         case .connected: "connected"
-        case .unreachable(let why): "unreachable (\(why))"
+        case .unreachable(let why): "无法连接（\(why)）"
         }
         let last = tasks.first.map {
             DiagnosticReport.LastTask(state: $0.state, mode: $0.mode, steps: $0.steps.count, seconds: $0.duration)
@@ -30,7 +30,7 @@ extension AppState {
         return DiagnosticReport.Facts(
             appVersion: Freefall.version, macOS: ProcessInfo.processInfo.operatingSystemVersionString,
             macModel: Self.macModel(), mode: mode.rawValue, captureMode: captureMode.rawValue,
-            provider: provider, model: model, modelKey: key, brain: "\(brainState) at \(brainURL)",
+            provider: provider, model: model, modelKey: key, brain: "\(brainState)，地址 \(brainURL)",
             permissions: currentPermissions(now: now), lastTask: last,
             lastProblem: answerIsProblem ? answer : nil)
     }
@@ -44,7 +44,7 @@ extension AppState {
     }
 
     func copyReport() {
-        answerNote = pasteboard.write(diagnosticReport()) ? "Report copied" : "Could not copy"
+        answerNote = pasteboard.write(diagnosticReport()) ? "报告已复制" : "复制失败"
     }
 
     static func macModel() -> String {

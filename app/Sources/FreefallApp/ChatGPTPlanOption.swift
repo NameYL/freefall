@@ -10,7 +10,7 @@ struct CodexLaunch: Equatable {
     var home: String
 }
 
-/// "Use my ChatGPT plan" for Settings and onboarding. Off by default: it is
+/// "使用我的 ChatGPT 订阅" for Settings and onboarding. Off by default: it is
 /// on only while the provider is ChatGPT plan, which the user picks.
 extension AppState {
     var useChatGPTPlan: Bool { provider == ChatGPTPlan.providerName }
@@ -100,7 +100,7 @@ extension AppState {
 
     // MARK: - Sign in with ChatGPT
 
-    /// "Sign in with ChatGPT": runs `codex login` for the user (Codex opens
+    /// "使用 ChatGPT 登录": runs `codex login` for the user (Codex opens
     /// its sign-in page in the browser and keeps its own sign-in; the app
     /// never sees a token), then reads `codex login status`. With a ChatGPT
     /// sign-in the ChatGPT plan is selected, or, when it already was, the
@@ -109,7 +109,7 @@ extension AppState {
         if case .waiting = chatgptSigningIn { return }
         guard let launch = findCodex() else {
             chatgptSignIn = .missing
-            chatgptSigningIn = .failed("The Codex CLI is not installed. Install it (github.com/openai/codex), then sign in here.")
+            chatgptSigningIn = .failed("未安装 Codex CLI。请先安装（github.com/openai/codex），然后在此登录。")
             return
         }
         chatgptSigningIn = .waiting(page: nil)
@@ -142,7 +142,7 @@ extension AppState {
             // hang: stop waiting for it now and ignore its late answer.
             abandoned = true
             self?.cancelChatGPTSignIn = nil
-            self?.chatgptSigningIn = .failed("Sign-in cancelled.")
+            self?.chatgptSigningIn = .failed("已取消登录。")
         }
     }
 
@@ -288,7 +288,7 @@ struct ChatGPTPlanRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(get: { state.useChatGPTPlan }, set: { state.setUseChatGPTPlan($0) })) {
-                Text("Use my ChatGPT plan")
+                Text("使用我的 ChatGPT 订阅")
             }
             .disabled(!state.useChatGPTPlan && !state.chatgptSignIn.usable)
             .accessibilityHint(ChatGPTPlan.explainer)
@@ -298,7 +298,7 @@ struct ChatGPTPlanRow: View {
                 Image(systemName: state.chatgptSignIn.usable ? "checkmark.circle.fill" : "info.circle")
                     .foregroundStyle(state.chatgptSignIn.usable ? P.landed : P.ink3).font(.system(size: 11))
                 Text(state.chatgptSignIn.summary).font(T.caption).foregroundStyle(P.ink3)
-                Button("Check again") { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
+                Button("重新检查") { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
             }
             ChatGPTSignInControls(state: state)
         }
@@ -306,7 +306,7 @@ struct ChatGPTPlanRow: View {
     }
 }
 
-/// "Sign in with ChatGPT" and what happens next, for Settings and onboarding.
+/// "使用 ChatGPT 登录" and what happens next, for Settings and onboarding.
 /// Shown only while Codex is installed and not signed in with ChatGPT, or
 /// while a sign-in runs or just failed.
 struct ChatGPTSignInControls: View {
@@ -318,11 +318,11 @@ struct ChatGPTSignInControls: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Finish signing in on the page Codex opened in your browser.").font(T.callout).foregroundStyle(P.ink2)
-                    Button("Cancel") { state.cancelChatGPTSignIn?() }.buttonStyle(LinkButton())
+                    Text("请在 Codex 打开的浏览器页面中完成登录。").font(T.callout).foregroundStyle(P.ink2)
+                    Button("取消") { state.cancelChatGPTSignIn?() }.buttonStyle(LinkButton())
                 }
                 if let page {
-                    Button("No page opened? Open the sign-in page") { NSWorkspace.shared.open(page) }
+                    Button("没有弹出页面？打开登录页") { NSWorkspace.shared.open(page) }
                         .buttonStyle(LinkButton())
                         .help(page.absoluteString)
                 }
@@ -331,14 +331,14 @@ struct ChatGPTSignInControls: View {
             HStack(spacing: 8) {
                 Text(why).font(T.callout).foregroundStyle(P.cutaway).fixedSize(horizontal: false, vertical: true)
                 if state.chatgptSignIn != .missing {
-                    Button("Try again") { state.signInToChatGPT() }.buttonStyle(LinkButton())
+                    Button("重试") { state.signInToChatGPT() }.buttonStyle(LinkButton())
                 }
             }
         case .idle:
             if state.chatgptSignIn.canSignIn {
-                Button("Sign in with ChatGPT") { state.signInToChatGPT() }
+                Button("使用 ChatGPT 登录") { state.signInToChatGPT() }
                     .buttonStyle(SecondaryButton())
-                    .help("Runs codex login for you, then switches Freefall to your ChatGPT plan. Codex opens its sign-in page and keeps its own sign-in; Freefall never sees it.")
+                    .help("运行 codex login，然后切换到你的 ChatGPT 订阅。Codex 会打开登录页并自行保存登录凭据，Freefall 无法读取这些凭据。")
             }
         }
     }

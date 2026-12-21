@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Use my ChatGPT plan": the brain plans through the Codex CLI the user
+/// "使用我的 ChatGPT 订阅": the brain plans through the Codex CLI the user
 /// installed and signed in with (`codex login`). Pure logic here, so it is
 /// testable: where to look for `codex`, and how to read `codex login status`.
 ///
@@ -9,11 +9,11 @@ import Foundation
 /// category and thrown away (with an API key sign-in it contains a masked key).
 public enum ChatGPTPlan {
     /// The name in the provider list (BrainLaunch.providers) and in UserDefaults.
-    public static let providerName = "ChatGPT plan"
+    public static let providerName = "ChatGPT 订阅"
 
     /// The one line shown next to the option.
     public static let explainer =
-        "Plans with your ChatGPT plan through the Codex CLI you signed in with. No API key; Freefall only runs the CLI and never reads your Codex sign-in."
+        "通过已登录的 Codex CLI 使用 ChatGPT 订阅规划操作。无需 API 密钥，Freefall 只运行命令行工具，不读取登录凭据。"
 
     public enum SignIn: Equatable, Sendable {
         case unchecked, missing, chatgpt, apiKey, signedOut, unknown
@@ -21,26 +21,26 @@ public enum ChatGPTPlan {
         /// One plain sentence for Settings and onboarding.
         public var summary: String {
             switch self {
-            case .unchecked: return "Checking for the Codex CLI"
-            case .missing: return "Codex CLI not found. Install it, then run codex login in Terminal."
-            case .chatgpt: return "Codex CLI found, signed in with ChatGPT."
-            case .apiKey: return "Codex is signed in with an API key, not a ChatGPT plan. Sign in with ChatGPT to use the plan."
-            case .signedOut: return "Codex CLI found but not signed in. Sign in with ChatGPT to use the plan."
-            case .unknown: return "Codex CLI found; could not tell if it is signed in."
+            case .unchecked: return "正在检查 Codex CLI"
+            case .missing: return "找不到 Codex CLI。请安装后在终端运行 codex login。"
+            case .chatgpt: return "已找到 Codex CLI，已登录 ChatGPT。"
+            case .apiKey: return "Codex 正在使用 API 密钥。请用 ChatGPT 登录以使用订阅。"
+            case .signedOut: return "已安装 Codex CLI，尚未登录。请登录 ChatGPT 以使用订阅。"
+            case .unknown: return "已安装 Codex CLI，无法确认登录状态。"
             }
         }
 
         /// The option can be turned on only with a ChatGPT sign-in.
         public var usable: Bool { self == .chatgpt }
 
-        /// "Sign in with ChatGPT" is offered: Codex is installed and not
+        /// "使用 ChatGPT 登录" is offered: Codex is installed and not
         /// signed in with ChatGPT.
         public var canSignIn: Bool { [.signedOut, .apiKey, .unknown].contains(self) }
     }
 
     // MARK: - Sign in from the app
 
-    /// "Sign in with ChatGPT" runs `codex login` for the user: Codex opens
+    /// "使用 ChatGPT 登录" runs `codex login` for the user: Codex opens
     /// its own sign-in page in the browser and saves its own sign-in. The
     /// app never sees a token; it reads `codex login status` afterwards.
     public static let signInArguments = ["login"]
@@ -71,11 +71,11 @@ public enum ChatGPTPlan {
     /// Nil when it worked.
     public static func signInFailure(exitCode: Int32?, timedOut: Bool, cancelled: Bool, after: SignIn) -> String? {
         if after.usable { return nil }
-        if cancelled { return "Sign-in cancelled." }
-        if timedOut { return "Sign-in took longer than 3 minutes, so it stopped. Try again." }
-        if after == .apiKey { return "Codex is still signed in with an API key. Pick \"Sign in with ChatGPT\" on the page." }
-        if let exitCode, exitCode != 0 { return "Codex could not finish signing in (exit \(exitCode)). Try again." }
-        return "Codex did not report a ChatGPT sign-in. Try again."
+        if cancelled { return "已取消登录。" }
+        if timedOut { return "登录超过 3 分钟，已停止。请重试。" }
+        if after == .apiKey { return "Codex 仍在使用 API 密钥。请在网页上选择使用 ChatGPT 登录。" }
+        if let exitCode, exitCode != 0 { return "Codex 登录失败（退出码 \(exitCode)），请重试。" }
+        return "未检测到 ChatGPT 登录，请重试。"
     }
 
     /// The usual install folders, searched before PATH so an earlier PATH

@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Signed in on this Mac": which agent CLIs are installed and signed in,
+/// "本机已登录的服务": which agent CLIs are installed and signed in,
 /// found by running each CLI's own status command. Onboarding shows these
 /// first, so a user with a plan already set up does not paste a key.
 ///
@@ -57,21 +57,21 @@ public enum AgentCLI: String, CaseIterable, Sendable {
         }
     }
 
-    /// The card's one line under "Signed in on this Mac".
+    /// The card's one line under "本机已登录的服务".
     public var cardLine: String {
         switch self {
-        case .codex: return "Your ChatGPT plan through the Codex CLI. No API key."
-        case .claude: return "Anthropic lets only its own apps use a Claude plan. Add an Anthropic API key instead."
-        case .antigravity: return "Freefall cannot use Antigravity yet. A Gemini API key works today."
+        case .codex: return "通过 Codex CLI 使用 ChatGPT 订阅，无需 API 密钥。"
+        case .claude: return "Anthropic 只允许自家应用使用 Claude 订阅。请添加 Anthropic API 密钥。"
+        case .antigravity: return "暂不支持 Antigravity，可使用 Gemini API 密钥。"
         }
     }
 
     /// The card's button.
     public var buttonTitle: String {
         switch self {
-        case .codex: return "Use ChatGPT"
-        case .claude: return "Add Anthropic key"
-        case .antigravity: return "Add Gemini key"
+        case .codex: return "使用 ChatGPT"
+        case .claude: return "添加 Anthropic 密钥"
+        case .antigravity: return "添加 Gemini 密钥"
         }
     }
 
@@ -111,7 +111,7 @@ public enum AgentRoute: Equatable, Sendable {
 public enum AgentAccount: Equatable, Sendable {
     case checking, missing, signedIn, apiKeyOnly, signedOut, unknown, timedOut
 
-    /// Shown under "Signed in on this Mac".
+    /// Shown under "本机已登录的服务".
     public var signedIn: Bool { self == .signedIn }
 }
 
@@ -289,7 +289,7 @@ public enum AgentAccounts {
         return out
     }
 
-    /// The cards under "Signed in on this Mac", in a fixed order.
+    /// The cards under "本机已登录的服务", in a fixed order.
     public static func signedIn(_ found: [AgentCLI: AgentAccount]) -> [AgentCLI] {
         AgentCLI.allCases.filter { found[$0]?.signedIn == true }
     }

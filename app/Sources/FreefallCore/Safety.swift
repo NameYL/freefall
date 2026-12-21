@@ -33,7 +33,7 @@ public struct KillSwitch: Sendable {
     /// Feed an Esc key-down at time `t` (seconds). True if this one triggers the stop.
     public mutating func onEscape(at t: Double) -> Bool {
         if let last = lastEscape, t - last >= 0, t - last <= window {
-            trigger("Esc pressed twice")
+            trigger("已连按两次 Esc")
             lastEscape = nil
             return true
         }
@@ -179,17 +179,17 @@ public enum PointerTolerance: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .sensitive: return "Sensitive"
-        case .standard: return "Standard"
-        case .assistive: return "Assistive"
+        case .sensitive: return "灵敏"
+        case .standard: return "标准"
+        case .assistive: return "辅助设备"
         }
     }
 
     public var note: String {
         switch self {
-        case .sensitive: return "The smallest pointer move stops a task."
-        case .standard: return "A short pointer move stops a task."
-        case .assistive: return "For gamepad, head and other assistive pointers: drift is ignored, a deliberate move still stops a task."
+        case .sensitive: return "轻微移动指针即停止任务。"
+        case .standard: return "移动一小段距离即停止任务。"
+        case .assistive: return "适用于手柄、头控等辅助指针。忽略漂移，主动移动仍会停止任务。"
         }
     }
 

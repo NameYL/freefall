@@ -7,7 +7,7 @@ import Foundation
 public enum ModelChoice {
     /// Shown wherever the Demo model is selected.
     public static let demoNotice =
-        "This is the Demo model. It is a scripted demo: it shows a plan and where it would act, but it never clicks or types. Pick a real model to get work done."
+        "演示模型使用预设脚本，只展示计划和操作位置，不点击或输入。要执行任务，请选择其他模型。"
 
     /// What the popover offers when the selected model cannot do real work.
     public struct Offer: Equatable, Sendable {
@@ -40,17 +40,17 @@ public enum ModelChoice {
                              keySaved: (String) -> Bool) -> Offer? {
         guard needsRealModel(provider: name, keySaved: keySaved) else { return nil }
         let p = BrainLaunch.provider(named: name)
-        let why = p.scripted ? demoNotice : "\(p.name) needs a key before it can work."
+        let why = p.scripted ? demoNotice : "\(p.name) 需要密钥才能使用。"
         if chatgpt.usable {
-            return Offer(provider: ChatGPTPlan.providerName, title: "Use my ChatGPT plan",
-                         note: why + " You are signed in to ChatGPT in the Codex CLI, so Freefall can use that plan with no API key.")
+            return Offer(provider: ChatGPTPlan.providerName, title: "使用我的 ChatGPT 订阅",
+                         note: why + " 你已在 Codex CLI 登录 ChatGPT，可以直接使用订阅，无需 API 密钥。")
         }
         if let ready = BrainLaunch.providers.first(where: { q in q.keyAccount.map(keySaved) ?? false }) {
-            return Offer(provider: ready.name, title: "Use \(ready.name)",
-                         note: why + " Your \(ready.name) key is already saved.")
+            return Offer(provider: ready.name, title: "使用 \(ready.name)",
+                         note: why + " 你的 \(ready.name) 密钥已保存。")
         }
-        return Offer(provider: nil, title: "Pick a real model",
-                     note: why + (p.scripted ? "" : " Paste it in Settings > Models, or pick another model."))
+        return Offer(provider: nil, title: "选择其他模型",
+                     note: why + (p.scripted ? "" : " 请在「设置 → 模型」粘贴密钥，或选择其他模型。"))
     }
 
     /// Saving a key while the Demo model is selected selects that key's
@@ -131,7 +131,7 @@ public enum ModelChoice {
         return BrainLaunch.providers.first { $0.keyAccount == account }?.name
     }
 
-    /// Turning "Use my ChatGPT plan" off restores the provider from before,
+    /// Turning "使用我的 ChatGPT 订阅" off restores the provider from before,
     /// but never the Demo model (the user already chose a real one).
     public static func providerAfterChatGPTOff(previous: String?) -> String {
         guard let previous, BrainLaunch.providers.contains(where: { $0.name == previous }),

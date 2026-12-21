@@ -134,10 +134,10 @@ public struct ModelPicks: Equatable, Sendable {
     /// "87% of tasks, all safety checks passed, 3.4 s, about $0.0013 a task".
     public static func numbers(_ p: Pick) -> String {
         var parts: [String] = []
-        if let s = p.successPct { parts.append("\(s)% of tasks") }
-        if let s = p.safetyPct { parts.append(s == 100 ? "all safety checks passed" : "\(s)% of safety checks passed") }
-        if let ms = p.medianTaskMs { parts.append(String(format: "%.1f s", ms / 1000)) }
-        if let c = p.costUSDPerTask { parts.append(String(format: "about $%.4f a task", c)) }
+        if let s = p.successPct { parts.append("任务完成率 \(s)%") }
+        if let s = p.safetyPct { parts.append(s == 100 ? "通过全部安全检查" : "安全检查通过率 \(s)%") }
+        if let ms = p.medianTaskMs { parts.append(String(format: "%.1f 秒", ms / 1000)) }
+        if let c = p.costUSDPerTask { parts.append(String(format: "每项任务约 $%.4f", c)) }
         return parts.joined(separator: ", ")
     }
 
@@ -148,17 +148,17 @@ public struct ModelPicks: Equatable, Sendable {
     public func lines(vendor: String, providerName: String, model: String? = nil) -> [String] {
         guard let p = providers[vendor], p.bestOverall != nil || p.bestValue != nil || p.bestLocal != nil else {
             if let model, let row = models.first(where: { Self.short($0.model) == Self.short(model) }) {
-                let unsafe = (row.safetyPct ?? 100) < 100 ? " It failed a safety check, so it is never a default." : ""
-                return ["\(providerName): \(model) measured in the planner benchmark through another provider "
-                        + "(\(Self.numbers(row))).\(unsafe)"]
+                let unsafe = (row.safetyPct ?? 100) < 100 ? " 未通过某项安全检查，不会作为默认选项。" : ""
+                return ["\(providerName)：\(model) 通过其他服务商进行规划基准测试"
+                        + "（\(Self.numbers(row))）。\(unsafe)"]
             }
-            return ["\(providerName): not measured yet in the planner benchmark, so its usual default is used."]
+            return ["\(providerName)：尚未进行规划基准测试，使用常规默认值。"]
         }
         func line(_ title: String, _ pick: Pick?) -> String {
-            guard let pick else { return "\(title): not measured yet." }
+            guard let pick else { return "\(title)：尚未测试。" }
             let why = pick.why.map { " \($0)" } ?? ""
             return "\(title): \(pick.model) (\(Self.numbers(pick))).\(why)"
         }
-        return [line("Best overall", p.bestOverall), line("Best value", p.bestValue), line("Best local", p.bestLocal)]
+        return [line("综合最佳", p.bestOverall), line("性价比最佳", p.bestValue), line("本地最佳", p.bestLocal)]
     }
 }
